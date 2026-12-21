@@ -1,0 +1,55 @@
+<!-- Custom Web, API & AuthN/AuthZ Detection Rules for Wazuh SIEM -->
+<group name="web,appsec,custom_rules,">
+
+  <rule id="100101" level="10">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)(union\s+select|or\s+1=1|information_schema)</regex>
+    <description>Custom AppSec: Potential SQL Injection pattern detected in web log.</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,sql_injection,</group>
+  </rule>
+
+  <rule id="100102" level="8">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)(&lt;script|onerror=|javascript:)</regex>
+    <description>Custom AppSec: Potential Cross-Site Scripting (XSS) pattern detected.</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,xss,</group>
+  </rule>
+
+  <rule id="100103" level="12">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)(;|\|\||&amp;&amp;)\s*(whoami|id|cat\s+/etc)</regex>
+    <description>Custom AppSec: Potential OS Command Injection pattern detected.</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>attack,command_injection,</group>
+  </rule>
+
+  <rule id="100104" level="8" frequency="10" timeframe="60">
+    <if_matched_sid>31101</if_matched_sid>
+    <same_source_ip />
+    <description>Custom AppSec: Multiple HTTP 403/404 responses from same source — possible IDOR/enumeration.</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,access_control,idor,</group>
+  </rule>
+
+  <rule id="100105" level="10" frequency="8" timeframe="60">
+    <if_matched_sid>31101</if_matched_sid>
+    <match> 401 </match>
+    <same_source_ip />
+    <description>Custom AppSec: Repeated HTTP 401 responses from same source — possible AuthN brute force or token abuse.</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>attack,authentication,brute_force,</group>
+  </rule>
+
+</group>
